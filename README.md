@@ -16,14 +16,31 @@
 </p>
 
 <p align="center">
+  <a href="#demo">Demo</a> &nbsp;·&nbsp;
   <a href="#installation">Start</a> &nbsp;·&nbsp;
-  <a href="#simulation">Simulate</a> &nbsp;·&nbsp;
+  <a href="#simulation">Run</a> &nbsp;·&nbsp;
   <a href="#results">Results</a> &nbsp;·&nbsp;
   <a href="https://arxiv.org/pdf/2612.09872">PDF</a> &nbsp;·&nbsp;
   <a href="#citation">Cite</a>
 </p>
 
 ---
+
+## Demo
+
+Two archived MuJoCo trials compare an **earlier version of EquiModel** with two adapted baselines. In each trial, all three methods start from the same grasp and pose. The views align at release (0 ms).
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/Multimodal-Perception-Action/EquiModel/main/media/release-comparison.mp4"><img src="media/release-comparison.gif" alt="Two slow-motion replays of Static Robustness, Placeability and EquiModel. The plot tracks peak displacement during the first half-second after release." width="100%"></a>
+</p>
+
+The curves track the largest displacement of any point on the object's surface since release. The vertical scale changes between trials.
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/Multimodal-Perception-Action/EquiModel/main/media/release-comparison.mp4">4K video</a> &nbsp;·&nbsp;
+  <a href="#results">Final results</a> &nbsp;·&nbsp;
+  <a href="THIRD_PARTY.md#demo-credits">Credits</a>
+</p>
 
 ## Overview
 
