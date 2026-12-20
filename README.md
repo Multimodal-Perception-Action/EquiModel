@@ -1,18 +1,49 @@
-# EquiModel
+<h1 align="center">EquiModel</h1>
 
-**Gentle Object Placement through Local Equilibrium Identification**
+<p align="center">
+  <strong>Gentle Object Placement through<br>Local Equilibrium Identification</strong>
+</p>
 
-Xiantao Lin, Zejian Kang, Zekai Chen, Zhao Shu, Fan Zhang, Xiangru Huang
+<p align="center">
+  Xiantao Lin, Zejian Kang, Zekai Chen, Zhao Shu, Fan Zhang, Xiangru Huang
+</p>
 
-[Paper](https://arxiv.org/abs/2612.09872) · [Solver](equimodel/solver.py) · [Simulation](equimodel/simulation/run.py) · [Evaluation](results/README.md)
+<p align="center">
+  <a href="https://arxiv.org/abs/2612.09872"><img src="media/badges/arxiv.svg" alt="arXiv 2612.09872" height="24"></a>
+  <a href="#simulation"><img src="media/badges/simulation.svg" alt="MuJoCo simulation" height="24"></a>
+  <a href="#results"><img src="media/badges/evaluation.svg" alt="Evaluation on 900 starts" height="24"></a>
+  <a href="LICENSE"><img src="media/badges/license.svg" alt="MIT license" height="24"></a>
+</p>
 
-A gripper can hold a spoon still even when it would roll on release. How can a robot tell whether the table will keep the spoon in place?
+<p align="center">
+  <a href="#installation">Start</a> &nbsp;·&nbsp;
+  <a href="#simulation">Simulate</a> &nbsp;·&nbsp;
+  <a href="#results">Results</a> &nbsp;·&nbsp;
+  <a href="https://arxiv.org/pdf/2612.09872">PDF</a> &nbsp;·&nbsp;
+  <a href="#citation">Cite</a>
+</p>
 
-EquiModel starts from a support pose estimated from depth and wrist measurements. While the gripper still holds the object, the robot tilts it slightly in two directions and brings the table load back near the same value. The changes in holding moment reveal which way the support tends to turn the object. A local model guides the next correction. Each achieved tilt and measured moment updates that model as the contacts move.
+---
 
-## Quick start
+## Overview
 
-Use Python 3.11 in a fresh virtual environment. Run the commands below from the repository root.
+**Will the object stay still when the gripper opens?** A gripper can hold a spoon steady even when it would roll on the table. EquiModel uses depth and wrist measurements to choose an initial pose, then tests how the table supports the object while the fingers are still closed.
+
+<p align="center">
+  <a href="media/method.pdf"><img src="media/method.png" alt="EquiModel observes the object during a wrist sweep, selects a reachable support, identifies a local equilibrium under load, then opens the gripper and withdraws." width="100%"></a>
+</p>
+
+The robot tilts the object slightly about two axes while keeping the load on the table nearly constant. A local model relates each tilt to the change in holding moment. After each correction, the robot uses the **achieved tilt and measured moment** to update the model and choose its next move.
+
+<p align="center">
+  <a href="docs/controller.md">Method details</a> &nbsp;·&nbsp;
+  <a href="media/method.pdf">Figure PDF</a> &nbsp;·&nbsp;
+  <a href="equimodel/solver.py">Solver</a>
+</p>
+
+## Installation
+
+Use Python 3.11 in a fresh virtual environment. The solver and recorded replay require only NumPy.
 
 ```bash
 git clone https://github.com/Multimodal-Perception-Action/EquiModel.git
@@ -21,20 +52,37 @@ python -m pip install .
 python -m examples.replay
 ```
 
-The replay checks the solver against a recorded flashlight placement. It verifies each proposed tilt before returning the corresponding measured response and checks the final fitted curvature. Expect 30 solver measurements, one final measurement and the status `joint_restoring_root`. This path only needs NumPy.
+The [flashlight replay](examples/replay.py) checks each proposed tilt against a recorded trial before returning the measured response. Expect 30 solver measurements, one final measurement and the status `joint_restoring_root`.
 
-### Run a placement in MuJoCo
+## Simulation
+
+Run a complete placement with the bundled Panda arm and an asymmetric two-box tool. The simulation runs headlessly and includes all assets for this example.
 
 ```bash
 python -m pip install ".[simulation]"
 python -m equimodel.simulation.run --audit trial.json
 ```
 
-The headless example starts with a Panda holding an asymmetric two-box tool. The robot collects depth views and wrist measurements, selects a reachable support, lowers the object, refines the pose, opens the fingers and withdraws. The simulated grasp uses a weld constraint while closed. The example includes its own object and robot assets and needs no external dataset.
+The robot starts with the tool in hand, selects a support, transfers the load, adjusts the pose and withdraws. A weld constraint secures the object while the fingers are closed. Use a new filename for each optional audit.
 
-The command prints a JSON summary. `impact_N` measures peak excess force, and `motion_mm` measures the largest displacement of an object surface point during the first 0.5 seconds after release. `completed` records the physical outcome. `solver` records how local refinement stopped. Use a fresh filename for each optional audit.
+<details>
+<summary><strong>Read the simulation output</strong></summary>
 
-### Run the three ablations
+| Field | Meaning |
+| :--- | :--- |
+| `completed` | Whether the placement passed the physical execution checks |
+| `solver` | How local pose refinement stopped |
+| `impact_N` | Peak excess normal force in newtons |
+| `motion_mm` | Largest displacement of a shell point during the first 0.5 seconds after release |
+
+Physical completion and convergence to a restoring root are assessed separately. See the [controller guide](docs/controller.md#how-refinement-proceeds) for all stopping conditions.
+
+</details>
+
+<details>
+<summary><strong>Run the three ablations</strong></summary>
+
+Each command uses the same bundled tool and starting pose.
 
 ```bash
 python -m equimodel.simulation.run --variant no_contact_model
@@ -42,40 +90,75 @@ python -m equimodel.simulation.run --variant diagonal_response
 python -m equimodel.simulation.run --variant one_shot
 ```
 
-These commands use the same bundled tool and initial pose. The [evaluation notes](results/README.md) describe the corresponding comparisons on the paper's 900 starts.
+The [variant definitions](results/README.md#table-iii) describe which part of the solver changes in each run.
 
-### Inspect the paper results
+</details>
+
+<details>
+<summary><strong>Use a different workpiece</strong></summary>
+
+Copy the [tool directory](equimodel/simulation/assets/tool) and follow the [workpiece guide](docs/controller.md#use-another-workpiece) to define the grasp, geometry and inertia.
+
+```bash
+python -m equimodel.simulation.run --case path/to/tool/case.json
+```
+
+</details>
+
+## Results
+
+EquiModel completed **900/900 placements** across 30 objects in MuJoCo, with **0.134 N** mean peak excess force and **0.070 mm** mean post-release shell displacement.
+
+<p align="center">
+  <a href="media/placement.png"><img src="media/placement.png" alt="A held gamepad rotates toward a new support. The upper comparison shows release and peak motion on one start. The lower bars show the mean effects of contact refinement." width="100%"></a>
+</p>
+
+On this gamepad start (`A13_g01_p06`), the shell moved 104.732 mm with Diff. Contact Dynamics and 0.046 mm with EquiModel. The bars show averages over all 900 starts with and without contact refinement.
+
+### What changes with refinement?
+
+All four variants completed the same 900 starts.
+
+| Variant | Mean peak excess force (N) ↓ | Mean motion (mm) ↓ | Max motion (mm) ↓ |
+| :--- | ---: | ---: | ---: |
+| No contact refinement | 1.596 | 1.937 | 31.891 |
+| Single model update | 1.438 | 1.894 | 32.106 |
+| Independent tilt axes | **0.131** | **0.070** | 3.002 |
+| EquiModel | 0.134 | **0.070** | **0.797** |
+
+Repeated updates reduced mean motion from 1.894 to 0.070 mm. Coupling the tilt axes had little effect on the mean but reduced the largest displacement from 3.002 to 0.797 mm.
+
+### Comparison with five adapted baselines
+
+<p align="center">
+  <a href="media/outcomes.png"><img src="media/outcomes.png" alt="Distributions of peak excess force and release motion for six methods, with a heatmap of mean motion across ten object categories." width="100%"></a>
+</p>
+
+The curves include all valid measurements, including failed attempts. Farther left means less force or motion at the same percentile. The heatmap shows mean displacement by object category.
+
+<p align="center">
+  <a href="results/README.md">Protocol</a> &nbsp;·&nbsp;
+  <a href="results/placements.csv">Per-start data</a> &nbsp;·&nbsp;
+  <a href="results/ablations.csv">Ablations</a>
+</p>
+
+## Reproducing the tables
 
 ```bash
 python -m results.summarize
+```
+
+The script recomputes Tables I and II from 5,400 archived records. For Table III it recomputes the full-method row and reads the other three rows from archived summaries. The original 900 simulations require additional MolmoSpaces assets and initial states. The repository excludes those scenes and third-party baseline implementations.
+
+## Tests
+
+```bash
 python -m unittest discover -s tests -v
 ```
 
-The paper reports the following measurements in MuJoCo across 30 objects in ten categories.
-
-| Method | Completed | Mean peak excess force (N) | Mean shell displacement (mm) |
-|:--|--:|--:|--:|
-| EquiModel | 900 / 900 | 0.134 | 0.070 |
-| Single model update | 900 / 900 | 1.438 | 1.894 |
-| No contact refinement | 900 / 900 | 1.596 | 1.937 |
-| Independent tilt axes | 900 / 900 | 0.131 | 0.070 |
-
-The main reductions in mean motion come from repeated refinement. Coupling the axes had little effect on the mean and reduced the largest observed displacement from 3.002 to 0.797 mm.
-
-The summary script recomputes Tables I and II from the archived measurements and reads the three ablation rows of Table III from aggregate data. The release includes the EquiModel controller, the three solver variants and a standalone example. Repeating the original 900 simulations requires additional MolmoSpaces assets and initial states. Third-party baseline code and the original scenes are excluded.
-
-## Code guide
-
-| Start here | What to look for |
-|:--|:--|
-| [Local solver](equimodel/solver.py) | Weighted two-axis fit, curvature uncertainty, bounded corrections and stopping rules |
-| [Support selection](equimodel/simulation/support_selection.py) | Depth and center-of-mass estimates, support candidates and reachability |
-| [Matched load](equimodel/simulation/matched_load.py) | Height adjustment, moment compensation and encoder feedback |
-| [Execution](equimodel/simulation/run.py) | Held reset, sensing, motion, release and scoring |
-| [Integration guide](docs/controller.md) | Coordinate conventions, callbacks, diagnostics and custom workpieces |
-| [Flashlight replay](examples/replay.py) | Closed-loop decisions with recorded measurements |
-
 ## Citation
+
+If you use EquiModel in your research, please cite our [paper](https://arxiv.org/abs/2612.09872). [Download BibTeX](CITATION.bib).
 
 ```bibtex
 @article{lin2026equimodel,
