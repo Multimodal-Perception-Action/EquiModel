@@ -1,0 +1,52 @@
+{
+  "fit": {
+    "raw_force_bias_N": [
+      5.032421133834517e-13,
+      -1.660005466419534e-12,
+      1.8844409137490121e-13
+    ],
+    "raw_torque_bias_Nm": [
+      1.2581221067027435e-13,
+      4.927135088816925e-14,
+      -2.8454669176447567e-14
+    ],
+    "raw_signed_empty_weight_N": 7.45559999999814,
+    "sensor_polarity": 1,
+    "raw_first_moment_at_zero_Nm": [
+      -0.07161299999996865,
+      -3.657168951763613e-13,
+      0.2320261199998271
+    ],
+    "raw_opening_sum_slope_N": 7.003751978579397e-12,
+    "raw_opening_difference_slope_N": 0.14714999884752275,
+    "jaw_axis_in_sensor": [
+      -2.19862146107454e-17,
+      1.0,
+      -5.983189766679265e-18
+    ],
+    "sensor_to_tcp_m": [
+      -1.0289881729607797e-20,
+      -9.391399373705457e-19,
+      0.1070000000000001
+    ],
+    "gravity_standard_m_s2": 9.81,
+    "inferred_empty_mass_kg": 0.7599999999998104,
+    "inferred_empty_center_zero_opening_sensor_m": [
+      -0.009605263157892929,
+      -4.905264434471438e-14,
+      0.031121052631563523
+    ],
+    "sampled_jaw_sum_range_m": [
+      0.019760881467819045,
+      0.06103190355344686
+    ],
+    "sampled_jaw_difference_range_m": [
+      -0.000514531577283716,
+      0.0005179967366622934
+    ],
+    "force_rank": 4,
+    "scaled_torque_rank": 8,
+    "force_condition": 1.341792743990321,
+    "scaled_torque_condition": 1.6456429397996493
+  }
+}

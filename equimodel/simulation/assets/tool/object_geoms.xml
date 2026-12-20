@@ -1,0 +1,5 @@
+<mujocoinclude>
+  <geom name="visual" type="mesh" mesh="cad" group="1" contype="0" conaffinity="0" mass="0" />
+  <geom name="part0" type="box" pos="0 0 0" size="0.08 0.015 0.014" group="3" mass="0" rgba="0.4 0.5 0.6 0" />
+  <geom name="part1" type="box" pos="0.065 0 0.034" size="0.015 0.033 0.02" group="3" mass="0" rgba="0.4 0.5 0.6 0" />
+</mujocoinclude>
