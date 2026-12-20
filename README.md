@@ -1,31 +1,45 @@
 <h1 align="center">EquiModel</h1>
 
 <p align="center">
-  <strong>Gentle Object Placement through Local Equilibrium Identification</strong>
-</p>
-
-<p align="center">
-  Xiantao Lin, Zejian Kang, Zekai Chen, Zhao Shu, Fan Zhang, Xiangru Huang
+  <strong>Gentle Object Placement<br>through Local Equilibrium Identification</strong>
 </p>
 
 <p align="center">
   <a href="https://arxiv.org/abs/2612.09872"><img src="media/badges/arxiv.svg" alt="arXiv 2612.09872" height="24"></a>
-  <a href="#simulation"><img src="media/badges/simulation.svg" alt="MuJoCo simulation" height="24"></a>
-  <a href="#results"><img src="media/badges/evaluation.svg" alt="Evaluation on 900 starts" height="24"></a>
+  <a href="#simulate-a-placement"><img src="media/badges/simulation.svg" alt="MuJoCo simulation" height="24"></a>
+  <a href="#results-and-data"><img src="media/badges/evaluation.svg" alt="Evaluation on 900 starts" height="24"></a>
   <a href="LICENSE"><img src="media/badges/license.svg" alt="MIT license" height="24"></a>
 </p>
 
 <p align="center">
-  <a href="#demo">Demo</a> &nbsp;·&nbsp;
-  <a href="#method">Method</a> &nbsp;·&nbsp;
-  <a href="#results">Results</a> &nbsp;·&nbsp;
-  <a href="#quick-start">Run</a> &nbsp;·&nbsp;
-  <a href="#citation">Cite</a>
+  <a href="#installation">Get&nbsp;started</a> ·
+  <a href="#mujoco-demonstration">Demo</a> ·
+  <a href="#simulate-a-placement">Simulate</a> ·
+  <a href="https://arxiv.org/pdf/2612.09872">Paper&nbsp;PDF</a>&nbsp;·&nbsp;<a href="#citation">Cite</a>
 </p>
 
-## Demo
+---
 
-Both controllers start from the same grasp and pose in MuJoCo. **EquiModel adjusts the tilt before release.** With the adapted Diff. Contact Dynamics baseline, the gamepad rocks after the fingers open.
+<a name="method"></a>
+
+## Overview
+
+EquiModel helps a robot place unfamiliar rigid objects gently. The robot estimates the object's shape and center of mass from depth images and wrist measurements, then selects an initial pose. With the gripper still closed, it tilts the object slightly about two axes while keeping the load on the table nearly constant.
+
+<p align="center">
+  <a href="media/method.pdf"><img src="media/method.png" alt="EquiModel observes the object during a wrist sweep, selects a reachable support, identifies a local equilibrium under load, then opens the gripper and withdraws." width="100%"></a>
+</p>
+
+Even an object balanced on an edge can require zero holding moment. EquiModel measures **how the holding moment changes with tilt** to tell whether contact tends to restore the pose. The [solver](equimodel/solver.py) fits a coupled two-axis model to choose the direction and size of each correction. It updates the fit after each step using the achieved tilt and measured moment.
+
+<p align="center">
+  <a href="docs/controller.md">Method details</a> &nbsp;·&nbsp;
+  <a href="media/method.pdf">High-resolution figure</a>
+</p>
+
+<a name="demo"></a>
+
+## MuJoCo demonstration
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/Multimodal-Perception-Action/EquiModel/main/media/gamepad-comparison.mp4">
@@ -36,80 +50,35 @@ Both controllers start from the same grasp and pose in MuJoCo. **EquiModel adjus
   </a>
 </p>
 
-The 6× views track the fingertip before release and the gamepad afterward. The dashed outlines reset at release. [Replay details and credits](THIRD_PARTY.md#gamepad-comparison)
+Both controllers start from the same grasp and pose. **EquiModel adjusts the tilt before release.** With the adapted Diff. Contact Dynamics baseline, the gamepad rocks after the fingers open. The 6× insets track the fingertip before release and the gamepad afterward. [Replay details and credits](THIRD_PARTY.md#gamepad-comparison)
 
-## Method
+<a name="quick-start"></a>
 
-A gripper can keep a tool from rolling even when the table carries its full weight. EquiModel estimates shape and center of mass from depth and wrist measurements to choose an initial pose. The robot then tilts the tool slightly about two axes while keeping the load on the table nearly constant.
+## Installation
 
-<p align="center">
-  <a href="media/method.pdf"><img src="media/method.png" alt="EquiModel observes the object during a wrist sweep, selects a reachable support, identifies a local equilibrium under load, then opens the gripper and withdraws." width="100%"></a>
-</p>
-
-EquiModel fits a local relation between tilt and holding moment to choose the direction and size of each correction. After each step, the robot updates the fit using the **achieved tilt and measured moment**.
-
-<p align="center">
-  <a href="docs/controller.md">Controller guide</a> &nbsp;·&nbsp;
-  <a href="media/method.pdf">Figure PDF</a> &nbsp;·&nbsp;
-  <a href="equimodel/solver.py">Solver</a>
-</p>
-
-## Results
-
-The final EquiModel controller completed **900/900 placements** across 30 objects in MuJoCo. Mean peak excess force was **0.134 N** and mean post-release shell displacement was **0.070 mm**.
-
-### Comparison with five adapted baselines
-
-<p align="center">
-  <a href="media/outcomes.png"><img src="media/outcomes.png" alt="Distributions of peak excess force and release motion for six methods, with a heatmap of mean motion across ten object categories." width="100%"></a>
-</p>
-
-The curves include all valid measurements, even from failed attempts. Farther left means less force or motion at the same percentile. The heatmap shows mean displacement by object category on a logarithmic color scale.
-
-### What changes with refinement?
-
-<p align="center">
-  <a href="media/placement.png"><img src="media/placement.png" alt="A held gamepad rotates toward a new support. The upper comparison shows release and peak motion on one start. The lower bars show the mean effects of contact refinement." width="100%"></a>
-</p>
-
-The gamepad example (`A13_g01_p06`) shows how a change in tilt shifts the support region. The bars compare placement with and without contact refinement across all 900 starts.
-
-<details>
-<summary><strong>Compare all four controller variants</strong></summary>
-
-All four variants completed every placement. Repeated updates reduced mean motion. Coupling the tilt axes had little effect on the mean but reduced the largest displacement.
-
-| Variant | Mean peak excess force (N) ↓ | Mean motion (mm) ↓ | Max motion (mm) ↓ |
-| :--- | ---: | ---: | ---: |
-| No contact refinement | 1.596 | 1.937 | 31.891 |
-| Single model update | 1.438 | 1.894 | 32.106 |
-| Independent tilt axes | **0.131** | **0.070** | 3.002 |
-| EquiModel | 0.134 | **0.070** | **0.797** |
-
-</details>
-
-<p align="center">
-  <a href="results/README.md">Protocol</a> &nbsp;·&nbsp;
-  <a href="results/placements.csv">Per-start data</a> &nbsp;·&nbsp;
-  <a href="results/ablations.csv">Ablations</a>
-</p>
-
-## Quick start
-
-Use Python 3.11 in a fresh virtual environment. The [flashlight replay](examples/replay.py) needs only NumPy.
+Use Python 3.11 in a fresh virtual environment. The solver and the [recorded trial](#replay-a-recorded-trial) require only NumPy.
 
 ```bash
 git clone https://github.com/Multimodal-Perception-Action/EquiModel.git
 cd EquiModel
 python -m pip install .
+```
+
+Run the following commands from the repository root.
+
+## Replay a recorded trial
+
+```bash
 python -m examples.replay
 ```
 
-The replay checks each proposed tilt against a recorded trial. Expect 30 solver measurements, one final measurement and the status `joint_restoring_root`.
+The [flashlight replay](examples/replay.py) checks each proposed tilt against the recorded command before returning the corresponding measurement to the solver. Expect 31 observations (30 during refinement and one final check) and the status `joint_restoring_root`.
 
-### Simulation
+<a name="simulation"></a>
 
-Run a headless placement with the bundled Panda arm and an asymmetric two-box tool. A weld constraint holds the tool while the fingers are closed.
+## Simulate a placement
+
+Install the simulation dependencies and run a headless placement with the bundled Panda arm and an asymmetric two-box tool. A weld constraint holds the tool while the fingers are closed.
 
 ```bash
 python -m pip install ".[simulation]"
@@ -159,20 +128,57 @@ python -m equimodel.simulation.run --case path/to/tool/case.json
 
 </details>
 
-### Reproducing the tables
+<a name="results"></a>
+
+## Results and data
+
+EquiModel completed **900/900 placements** on 30 objects in MuJoCo. Mean peak excess force was **0.134 N** and mean post-release shell displacement was **0.070 mm**.
+
+<p align="center">
+  <a href="media/outcomes.png"><img src="media/outcomes.png" alt="Distributions of peak excess force and release motion for six methods, with a heatmap of mean motion across ten object categories." width="100%"></a>
+</p>
+
+The curves compare EquiModel with five adapted baselines using all available measurements, including those from failed attempts. The heatmap shows mean displacement by object category on a logarithmic scale.
+
+<details>
+<summary><strong>Compare the full controller with three ablations</strong></summary>
+
+<p align="center">
+  <a href="media/placement.png"><img src="media/placement.png" alt="A held gamepad rotates toward a new support. The upper comparison shows release and peak motion on one start. The lower bars show the mean effects of contact refinement." width="100%"></a>
+</p>
+
+The inset shows how tilting the gamepad shifts its support region. This trial (`A13_g01_p06`) starts from a different pose than the [demo](#mujoco-demonstration) (`A13_g01_p11`). The bars summarize the effect of contact refinement across all 900 starts.
+
+All four variants completed every placement. Repeated updates reduced mean motion. Coupling the tilt axes had little effect on the mean but reduced the largest displacement.
+
+| Variant | Mean peak excess force (N) ↓ | Mean motion (mm) ↓ | Max motion (mm) ↓ |
+| :--- | ---: | ---: | ---: |
+| No contact refinement | 1.596 | 1.937 | 31.891 |
+| Single model update | 1.438 | 1.894 | 32.106 |
+| Independent tilt axes | **0.131** | **0.070** | 3.002 |
+| EquiModel | 0.134 | **0.070** | **0.797** |
+
+</details>
 
 ```bash
 python -m results.summarize
-python -m unittest discover -s tests -v
 ```
 
-The summary script recomputes Tables I and II and the full-method row of Table III from 5,400 records. It reads the other three rows from archived summaries. The tests check the reported values against the paper.
+This command recomputes Tables I and II and the EquiModel row of Table III from [5,400 placement records](results/placements.csv). The other rows of Table III come from [archived ablation summaries](results/ablations.csv). See the [evaluation protocol](results/README.md) for the metrics and aggregation rules.
 
 Rerunning the original simulations requires the MolmoSpaces assets, starting states and third-party baseline implementations.
 
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The tests cover the solver, controller variants and reported table values. The MuJoCo integration checks run when the simulation dependencies are installed.
+
 ## Citation
 
-[Paper PDF](https://arxiv.org/pdf/2612.09872) · [Download BibTeX](CITATION.bib)
+If you use EquiModel in your research, please cite our paper. [Download BibTeX](CITATION.bib).
 
 ```bibtex
 @article{lin2026equimodel,
