@@ -25,19 +25,18 @@
 
 ## Demo
 
-**Watch the gripper change direction before it opens.** In this MuJoCo trial, the arm tilts the gamepad to 3.00°. When the holding moment reverses, the arm tilts back to 2.15° and makes smaller corrections.
+Both controllers start from the same grasp and pose in MuJoCo. **EquiModel adjusts the tilt before release.** With the adapted Diff. Contact Dynamics baseline, the gamepad rocks after the fingers open.
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/Multimodal-Perception-Action/EquiModel/main/media/tilt-refinement.mp4"><img src="media/tilt-refinement.webp" alt="The closed gripper probes two tilt axes and adjusts a gamepad using wrist feedback. The tilt reaches 3.00 degrees, reverses to 2.15 degrees and settles near 2.50 degrees before the fingers open." width="100%"></a>
+  <a href="https://raw.githubusercontent.com/Multimodal-Perception-Action/EquiModel/main/media/gamepad-comparison.mp4">
+    <picture>
+      <source media="(max-width: 760px)" srcset="media/gamepad-comparison-tall.webp">
+      <img src="media/gamepad-comparison.webp" alt="Paired MuJoCo replay. Both placements complete. In the first half-second after release, peak surface displacement reaches 4.938 mm for adapted Diff. Contact Dynamics and 0.037 mm for EquiModel." width="100%">
+    </picture>
+  </a>
 </p>
 
-In the 6× close-up, the gold dot follows the fingertip and the dashed line marks its initial position. Tilt is measured from the gamepad's first loaded pose. Playback speed varies.
-
-<p align="center">
-  <a href="https://raw.githubusercontent.com/Multimodal-Perception-Action/EquiModel/main/media/tilt-refinement.mp4">Video (MP4)</a> &nbsp;·&nbsp;
-  <a href="#same-gamepad-same-start">Side-by-side comparison</a> &nbsp;·&nbsp;
-  <a href="THIRD_PARTY.md#demo-credits">Credits</a>
-</p>
+The 6× views track the fingertip before release and the gamepad afterward. The dashed outlines reset at release. [Replay details and credits](THIRD_PARTY.md#gamepad-comparison)
 
 ## Method
 
@@ -66,23 +65,6 @@ The final EquiModel controller completed **900/900 placements** across 30 object
 </p>
 
 The curves include all valid measurements, even from failed attempts. Farther left means less force or motion at the same percentile. The heatmap shows mean displacement by object category on a logarithmic color scale.
-
-### Same gamepad, same start
-
-**Watch when the gamepad moves.** EquiModel changes the tilt while the fingers are closed. In the adapted Diff. Contact Dynamics replay, the gamepad rocks after release.
-
-<p align="center">
-  <a href="https://raw.githubusercontent.com/Multimodal-Perception-Action/EquiModel/main/media/gamepad-comparison.mp4">
-    <picture>
-      <source media="(max-width: 760px)" srcset="media/gamepad-comparison-tall.webp">
-      <img src="media/gamepad-comparison.webp" alt="Paired MuJoCo replay. Both placements complete. In the first half-second after release, peak surface displacement reaches 4.938 mm for adapted Diff. Contact Dynamics and 0.037 mm for EquiModel." width="100%">
-    </picture>
-  </a>
-</p>
-
-The 6× views follow the fingertip before release, then the gamepad. The dashed outlines reset at release. This example pairs a local baseline rerun with the archived EquiModel trial. [Replay details](THIRD_PARTY.md#gamepad-comparison) · [Full video](https://raw.githubusercontent.com/Multimodal-Perception-Action/EquiModel/main/media/gamepad-comparison.mp4)
-
-Earlier controller demos on a different tool &nbsp;·&nbsp; [Placeability comparison](media/release-comparison.gif) &nbsp;·&nbsp; [Three methods in 4K](https://raw.githubusercontent.com/Multimodal-Perception-Action/EquiModel/main/media/release-comparison.mp4)
 
 ### What changes with refinement?
 

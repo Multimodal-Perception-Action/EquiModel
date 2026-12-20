@@ -21,21 +21,11 @@ constructed for this repository.
 
 ## Demo credits
 
-### Tilt refinement
+### Gamepad comparison
 
-The [homepage animation](media/tilt-refinement.webp) and [video](media/tilt-refinement.mp4)
-replay the recorded MuJoCo trial `A13_g01_p11` from the [paper evaluation](results/placements.csv).
-The gamepad follows its recorded poses. The Panda arm was reconstructed by
-replaying the saved motor commands from the same initial simulator state.
-Both views share a fixed perspective. The 6× close-up tracks a point on
-the outer edge of the gripper finger. The dashed outline shows the same edge
-at the start of loaded refinement. Playback compresses measurement windows
-and later updates, with pauses at selected poses. The angles are unchanged.
-
-Tilt is the change in gamepad orientation from the start of loaded refinement.
-The two holding-moment components switch sign between observations 8 and 9.
-The next correction reduces the tilt. The 0.037 mm release measurement is
-the largest displacement of a sampled surface point in the first 0.5 seconds.
+The [homepage demo](README.md#demo) shows the same trial in wide and portrait
+layouts. Both controllers start from the same held state (`A13_g01_p11`)
+and complete the placement. Both views share the same camera and magnification.
 
 The visual mesh and texture are [Gamecube Controller](https://sketchfab.com/3d-models/gamecube-controller-09c0d345ded54435854d42080df4ebb7)
 by [kazouzou](https://sketchfab.com/kazouzou), licensed under
@@ -45,16 +35,10 @@ The replay uses MuJoCo's renderer and the [Panda scene from MuJoCo Menagerie](ht
 For the close-up, the checkerboard plane sits at the recorded tabletop height.
 The camera, lighting and surface shading were adjusted for visibility.
 
-### Gamepad comparison
-
-The [wide animation](media/gamepad-comparison.webp), [portrait animation](media/gamepad-comparison-tall.webp) and [video](media/gamepad-comparison.mp4)
-use the Panda scene and the Gamecube Controller credited above. Both views
-share the same camera and magnification. Both controllers start from the
-same held state (`A13_g01_p11`) and complete the placement.
-
 The Diff. Contact Dynamics view is a local MuJoCo rerun of the paper's
-adapted baseline. The EquiModel view uses the archived trial described
-above. The rerun reached 4.9377 mm of peak motion, compared with 4.9376 mm
+adapted baseline. The EquiModel view uses recorded gamepad poses and
+replays the saved Panda motor commands from the original simulator state.
+The baseline rerun reached 4.9377 mm of peak motion, compared with 4.9376 mm
 in the [published records](results/placements.csv). Both round to 4.938 mm.
 The video uses the rerun's own measurements. The tables use the original records.
 
@@ -67,15 +51,18 @@ reset. Tilt is the change in gamepad orientation since first contact.
 After release, the numbers show the running maximum 3D displacement over
 all sampled surface points, measured from separation through 500 ms.
 
-### Release comparisons
+## Archived media credits
 
-The [side-by-side animation](media/release-comparison.gif) shows one illustrative
+The standalone `tilt-refinement` files use the same gamepad mesh, Panda scene
+and recorded EquiModel trial. Their tilt reference is the first loaded pose.
+
+The archived `release-comparison.gif` shows one illustrative
 MuJoCo start, `B06_g00_p09`, where Placeability and EquiModel chose different
 release poses. Dashed lines trace the visible edges of the tool at release.
 The loop opens on the outcome, then replays the motion through 650 ms.
 Peak motion covers the first 500 ms after release.
 
-The [4K comparison](media/release-comparison.mp4) includes Static Robustness
+The archived `release-comparison.mp4` includes Static Robustness
 and a second start, `B06_g00_p13`. Its plots cover the first 500 ms of each
 release. Both files use the original measurements from an earlier EquiModel
 controller. The [paper results](results/README.md) use the final controller.
